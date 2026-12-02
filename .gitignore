@@ -1,0 +1,14 @@
+node_modules/
+.env
+frontend/dist/
+.DS_Store
+Thumbs.db
+
+storage/videos/*
+!storage/videos/.gitkeep
+storage/materials/*
+!storage/materials/.gitkeep
+storage/popups/*
+!storage/popups/.gitkeep
+storage/thumbnails/*
+!storage/thumbnails/.gitkeep

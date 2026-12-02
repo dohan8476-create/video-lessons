@@ -1,0 +1,70 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: lms-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Seoul
+    ports:
+      # 로컬 개발(npm run dev) 시 호스트 MySQL과 충돌하면 .env에서 DB_HOST_PORT=3307로 변경
+      - "${DB_HOST_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lms-backend
+    restart: unless-stopped
+    expose:
+      # 호스트에 직접 열지 않음 (Nginx /media/materials/ deny all 우회 방지)
+      - "4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      SESSION_SECRET: ${SESSION_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      STORAGE_DIR: /app/storage
+    volumes:
+      - ./storage:/app/storage:rw
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    container_name: lms-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      # Phase 2 HTTPS 전환 시 주석 해제
+      # - "443:443"
+    volumes:
+      - ./storage:/var/www/storage:ro
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:

@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+node_modules
+**/node_modules
+frontend/dist
+backend
+db
+storage
+*.md
