@@ -8,6 +8,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'lms_db',
   charset: 'utf8mb4',
   decimalNumbers: true,
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

@@ -111,8 +111,8 @@ CREATE TABLE popups (
 -- Seed 데이터 (비밀번호 '1234'의 bcryptjs 해시값으로 교체 후 실행)
 -- =====================================================================
 INSERT INTO users (login_id, password_hash, name, role) VALUES
-('admin',   'REPLACE_WITH_BCRYPT_HASH_FOR_1234', '관리자',   'ADMIN'),
-('student', 'REPLACE_WITH_BCRYPT_HASH_FOR_1234', '홍길동',   'STUDENT');
+('admin',   '$2b$10$iVN.GBndElxtJaK7UxmYuetwhHR4l/5bz.dlx/nvRhI/yqY2AMufu', '관리자',   'ADMIN'),
+('student', '$2b$10$iVN.GBndElxtJaK7UxmYuetwhHR4l/5bz.dlx/nvRhI/yqY2AMufu', '홍길동',   'STUDENT');
 
 -- 페이지네이션(페이지당 8개 -> 2페이지 확인) 및 검색·정렬 검증용 샘플 강좌 9건
 INSERT INTO courses (title, instructor_name, description, thumbnail_url, created_by, created_at) VALUES
