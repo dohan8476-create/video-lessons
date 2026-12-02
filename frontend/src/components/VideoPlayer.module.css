@@ -1,0 +1,111 @@
+/* [C] 플레이어 영역: 16:9 상자 안에 Video.js를 채우고, 그 위에 안내·종료 카드를 겹침 */
+.playerBox {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mount {
+  position: absolute;
+  inset: 0;
+}
+
+.resumeNotice {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--radius-md);
+  background-color: rgba(15, 23, 42, 0.9);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  animation: notice-in 0.25s ease-out;
+}
+
+.resumeNotice strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.resumeNotice button {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resumeNotice button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.resumeNotice button:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resumeNotice {
+    animation: none;
+  }
+}
+
+/* Video.js 테마: 재생 바·볼륨·큰 재생 버튼을 로열 블루로 (명세 6.0 화면별 블루톤 규칙) */
+.playerBox :global(.video-js) {
+  font-family: var(--font-sans);
+}
+
+.playerBox :global(.video-js .vjs-play-progress),
+.playerBox :global(.video-js .vjs-volume-level) {
+  background-color: var(--color-primary);
+}
+
+.playerBox :global(.video-js .vjs-control-bar) {
+  background-color: rgba(15, 23, 42, 0.82);
+}
+
+.playerBox :global(.video-js .vjs-big-play-button),
+.playerBox :global(.video-js:hover .vjs-big-play-button),
+.playerBox :global(.video-js .vjs-big-play-button:focus) {
+  border-color: transparent;
+  background-color: rgba(37, 99, 235, 0.9);
+}
+
+.playerBox :global(.video-js:hover .vjs-big-play-button),
+.playerBox :global(.video-js .vjs-big-play-button:focus) {
+  background-color: var(--color-primary);
+}
+
+@media (max-width: 640px) {
+  .playerBox {
+    border-radius: 0;
+  }
+
+  .resumeNotice {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    font-size: 13px;
+  }
+}
