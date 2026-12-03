@@ -1,0 +1,247 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.toggleAllBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.toggleAllBtn:hover {
+    border-color: var(--color-primary-border);
+    color: var(--color-primary);
+}
+
+.sectionList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.section {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--color-surface-muted);
+}
+
+.sectionToggle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    text-align: left;
+}
+
+.sectionToggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+    transition: transform 0.15s ease;
+}
+
+.chevronCollapsed {
+    transform: rotate(-90deg);
+}
+
+.sectionIndex {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.sectionTitle {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sectionMeta {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.lessonList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lessonRow {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+}
+
+.lessonEmpty {
+    padding: 14px 16px 14px 44px;
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.lessonItem {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 16px 12px 44px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: 14px;
+    text-align: left;
+}
+
+.lessonItem:hover {
+    background-color: var(--color-primary-soft);
+}
+
+.lessonItem:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+.lessonLocked {
+    color: var(--color-text-secondary);
+}
+
+.lessonLocked:hover {
+    background-color: var(--color-surface-muted);
+}
+
+.lessonIcon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badgeVideo {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.badgeMaterial {
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+}
+
+.lessonText {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lessonTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fileName {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lessonStatus {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+}
+
+.completed {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-success-soft);
+    color: var(--color-success);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding-right: 12px;
+}
+
+.empty {
+    padding: 32px 16px;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 639px) {
+    .lessonItem {
+        padding-left: 16px;
+    }
+
+    .lessonEmpty {
+        padding-left: 16px;
+    }
+
+    .sectionMeta {
+        margin-left: 0;
+        width: 100%;
+    }
+}
