@@ -1,7 +1,7 @@
 const express = require('express');
 const { pool } = require('../config/db');
 const { requireLogin, requireAdmin } = require('../middlewares/auth');
-const { getAccessibleLesson, parseId } = require('../utils/lessonAccess');
+const { getAccessibleLesson, parseId } = require('../services/lessonAccess');
 
 const router = express.Router();
 
