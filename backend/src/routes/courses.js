@@ -12,12 +12,23 @@ const thumbnailUpload = createUploader({
 });
 
 function validateCourseInput({ title, instructorName, description }) {
-    if (!title) return '강좌 제목을 입력해 주세요.';
-    if (title.length > 200) return '강좌 제목은 최대 200자입니다.';
-    if (!instructorName) return '강의자명을 입력해 주세요.';
-    if (instructorName.length > 100) return '강의자명은 최대 100자입니다.';
-    if (!description) return '강좌 소개를 입력해 주세요.';
-    if (description.length > 5000) return '강좌 소개는 최대 5000자입니다.';
+    if (!title)
+        return '강좌 제목을 입력해 주세요.';
+
+    if (title.length > 200)
+        return '강좌 제목은 최대 200자입니다.';
+
+    if (!instructorName)
+        return '강의자명을 입력해 주세요.';
+
+    if (instructorName.length > 100)
+        return '강의자명은 최대 100자입니다.';
+
+    if (!description)
+        return '강좌 소개를 입력해 주세요.';
+
+    if (description.length > 5000)
+        return '강좌 소개는 최대 5000자입니다.';
     return null;
 }
 
@@ -44,7 +55,8 @@ router.post('/admin/courses', requireAdmin, thumbnailUpload.single('thumbnail'),
 
     const validationError = validateCourseInput(input);
     if (validationError) {
-        if (req.file) await safeUnlink(req.file.path);
+        if (req.file)
+            await safeUnlink(req.file.path);
         return res.status(400).json({ error: validationError });
     }
 
