@@ -2,6 +2,7 @@ const express = require('express');
 const { pool } = require('../config/db');
 const { requireAdmin } = require('../middlewares/auth');
 const { createUploader, safeUnlink, toStoredPath } = require('../middlewares/upload');
+const { normalizeText } = require('../utils/inputValidate');
 
 const router = express.Router();
 const thumbnailUpload = createUploader({
@@ -9,10 +10,6 @@ const thumbnailUpload = createUploader({
     exts: ['.png', '.jpg', '.jpeg', '.webp'],
     maxMB: 10,
 });
-
-function readText(value) {
-    return typeof value === 'string' ? value.trim() : '';
-}
 
 function validateCourseInput({ title, instructorName, description }) {
     if (!title) return '강좌 제목을 입력해 주세요.';
@@ -35,14 +32,14 @@ function formatCourse(row) {
     };
 }
 
-// POST /api/admin/courses — requireAdmin 선배치, 썸네일은 선택(thumbnail 필드)
-// INSERT 실패 시 업로드된 썸네일은 errorHandler가 자동 삭제
+//POST /api/admin/courses
+//썸네일은 선택, INSERT 실패 시 업로드된 썸네일은 errorHandler가 자동 삭제
 router.post('/admin/courses', requireAdmin, thumbnailUpload.single('thumbnail'), async (req, res) => {
     const body = req.body ?? {};
     const input = {
-        title: readText(body.title),
-        instructorName: readText(body.instructorName),
-        description: readText(body.description),
+        title: normalizeText(body.title),
+        instructorName: normalizeText(body.instructorName),
+        description: normalizeText(body.description),
     };
 
     const validationError = validateCourseInput(input);
