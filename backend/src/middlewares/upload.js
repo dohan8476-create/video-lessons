@@ -38,6 +38,7 @@ function resolveSafePath(relPath) {
   return fullPath;
 }
 
+//db 저장용 상대경로로 변환
 function toStoredPath(absPath) {
   return path.relative(STORAGE_ROOT, absPath).split(path.sep).join('/');
 }
