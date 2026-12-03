@@ -1,0 +1,416 @@
+/* [C] 강의보기: 좌측 플레이어 --color-navy-900(상단 바 --color-navy-800), 우측 Q&A --color-surface (명세 6.0) */
+.page {
+  --watch-bar-height: 56px;
+  --watch-foot-height: 52px;
+  --watch-qna-width: 400px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--watch-qna-width);
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+  background-color: var(--color-navy-900);
+}
+
+.stageColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--color-text-inverse);
+}
+
+.topBar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--watch-bar-height);
+  padding: 0 20px 0 12px;
+  background-color: var(--color-navy-800);
+}
+
+.backLink {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px 6px 4px;
+  border-radius: var(--radius-sm);
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.backLink:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-inverse);
+}
+
+.divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 18px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.lessonTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.completeChip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+}
+
+.completeChip svg {
+  color: var(--color-success);
+}
+
+.reviewLink {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-inverse);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reviewLink svg {
+  color: var(--color-star);
+  fill: var(--color-star);
+}
+
+.reviewLink:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* 세로 공간에 맞춰 16:9 영상이 잘리지 않는 최대 너비 */
+.stageInner {
+  width: 100%;
+  max-width: calc(
+    (100dvh - var(--header-height) - var(--watch-bar-height) - var(--watch-foot-height) - 48px) * 16 / 9
+  );
+}
+
+.bottomBar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--watch-foot-height);
+  padding: 0 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.shortcuts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.shortcuts kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  margin-right: 3px;
+  padding: 0 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.shortcuts kbd + kbd {
+  margin-left: -1px;
+}
+
+.nextButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nextButton:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.lastLesson {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.qnaColumn {
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+/* 영상 종료 카드 */
+.endCard {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background-color: rgba(15, 23, 42, 0.86);
+  color: var(--color-text-inverse);
+  text-align: center;
+}
+
+.endTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.endActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.endPrimary,
+.endGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.endPrimary {
+  border: none;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.endPrimary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.endGhost {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background-color: transparent;
+  color: var(--color-text-inverse);
+}
+
+.endGhost:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.countdown {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.countdownRing {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ringTrack,
+.ringProgress {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ringTrack {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+/* 둘레 2πr ≈ 176 을 5초 동안 줄여 남은 시간을 보여줌 */
+.ringProgress {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-dasharray: 176;
+  stroke-dashoffset: 0;
+  animation: ring-drain 5s linear forwards;
+}
+
+@keyframes ring-drain {
+  to {
+    stroke-dashoffset: 176;
+  }
+}
+
+.countdownNumber {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 불러오는 중·오류 */
+.statePage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: calc(100vh - var(--header-height));
+  padding: 40px 20px;
+  background-color: var(--color-navy-900);
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.stateText {
+  margin: 0;
+  font-size: 15px;
+}
+
+.stateLink {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page a:focus-visible,
+.page button:focus-visible,
+.statePage a:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringProgress {
+    animation: none;
+  }
+}
+
+/* 좁은 화면: 플레이어 위, Q&A 아래로 한 줄 배치 */
+@media (max-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .stageInner {
+    max-width: none;
+  }
+
+  .qnaColumn {
+    min-height: 480px;
+    border-left: none;
+  }
+
+  .shortcuts {
+    display: none;
+  }
+
+  .bottomBar {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .topBar {
+    gap: 8px;
+    padding: 0 12px 0 4px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .lessonTitle {
+    font-size: 15px;
+  }
+
+  .reviewLink span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .reviewLink {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .stage {
+    padding: 0;
+  }
+
+  .bottomBar {
+    padding: 0 12px;
+  }
+}
