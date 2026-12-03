@@ -244,7 +244,6 @@ export default function CourseDetailPage() {
                     ))}
                 </div>
 
-                {}
                 <div
                     id="course-panel-dashboard"
                     role="tabpanel"
@@ -294,7 +293,12 @@ export default function CourseDetailPage() {
                         {!canAccess && (
                             <p className={styles.lockNotice}>수강신청을 하면 동영상 시청과 자료 다운로드를 할 수 있습니다.</p>
                         )}
-                        <CurriculumList sections={course.sections} canAccess={canAccess} onLockedClick={handleLockedClick} />
+                        <CurriculumList
+                            sections={course.sections}
+                            canAccess={canAccess}
+                            showProgress={course.isEnrolled}
+                            onLockedClick={handleLockedClick}
+                        />
                     </section>
                 </div>
 

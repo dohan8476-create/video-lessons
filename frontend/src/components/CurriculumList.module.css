@@ -244,4 +244,17 @@
         margin-left: 0;
         width: 100%;
     }
+
+    .lessonRow {
+        flex-wrap: wrap;
+    }
+
+    .lessonItem {
+        flex-basis: 220px;
+    }
+
+    .lessonRow > .actions {
+        margin-left: auto;
+        padding-bottom: 8px;
+    }
 }

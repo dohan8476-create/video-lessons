@@ -20,6 +20,7 @@ import styles from './CurriculumList.module.css';
 export default function CurriculumList({
                                            sections,
                                            canAccess,
+                                           showProgress = true,
                                            onLockedClick,
                                            renderSectionActions,
                                            renderLessonActions,
@@ -90,7 +91,7 @@ export default function CurriculumList({
                                     <span className={styles.sectionTitle}>{section.title}</span>
                                     <span className={styles.sectionMeta}>
                     {section.lessons.length}개 수업
-                                        {canAccess && videoLessons.length > 0 && (
+                                        {canAccess && showProgress && videoLessons.length > 0 && (
                                             <> · 완료 {completedCount}/{videoLessons.length}</>
                                         )}
                   </span>
@@ -111,6 +112,7 @@ export default function CurriculumList({
                                             <LessonItem
                                                 lesson={lesson}
                                                 canAccess={canAccess}
+                                                showProgress={showProgress}
                                                 onLockedClick={onLockedClick}
                                             />
                                             {renderLessonActions && (
@@ -129,7 +131,7 @@ export default function CurriculumList({
 }
 
 // 세션 한 줄: 접근 가능하면 동영상은 시청 페이지 링크, 자료는 다운로드 링크 / 아니면 잠금 버튼
-function LessonItem({ lesson, canAccess, onLockedClick }) {
+function LessonItem({ lesson, canAccess, showProgress, onLockedClick }) {
     const isVideo = lesson.type === 'VIDEO';
 
     const content = (
@@ -150,7 +152,7 @@ function LessonItem({ lesson, canAccess, onLockedClick }) {
         {!canAccess ? (
             <Lock size={15} aria-label="수강신청 필요" />
         ) : isVideo ? (
-            lesson.isCompleted && (
+            showProgress && lesson.isCompleted && (
                 <span className={styles.completed}>
               <CircleCheck size={15} aria-hidden="true" />
               완료
