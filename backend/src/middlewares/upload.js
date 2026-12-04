@@ -38,6 +38,11 @@ function resolveSafePath(relPath) {
   return fullPath;
 }
 
+//db 저장용 상대경로로 변환
+function toStoredPath(absPath) {
+  return path.relative(STORAGE_ROOT, absPath).split(path.sep).join('/');
+}
+
 async function safeUnlink(filePath) {
   if (!filePath) return;
   try {
@@ -64,12 +69,18 @@ function createUploader({ dir, exts, mimes, maxMB = 490 }) {
     mimes ||
     allowedExts.flatMap((ext) => DEFAULT_MIMES[ext] || []);
 
-  const destDir = resolveSafePath(dir);
+  const staticDestDir = typeof dir === 'function' ? null : resolveSafePath(dir);
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-      fs.mkdirSync(destDir, { recursive: true });
-      cb(null, destDir);
+      try {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const destDir = staticDestDir || resolveSafePath(dir(file, ext));
+        fs.mkdirSync(destDir, { recursive: true });
+        cb(null, destDir);
+        } catch (err) {
+        cb(err);
+        }
     },
     filename: (req, file, cb) => {
       const ext = path.extname(file.originalname || '').toLowerCase();
@@ -103,6 +114,7 @@ function createUploader({ dir, exts, mimes, maxMB = 490 }) {
 module.exports = {
   STORAGE_ROOT,
   resolveSafePath,
+  toStoredPath,
   safeUnlink,
   sanitizeOriginalName,
   createUploader,

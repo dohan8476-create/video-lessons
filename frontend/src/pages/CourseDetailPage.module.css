@@ -1,0 +1,419 @@
+.page {
+    min-height: calc(100vh - var(--header-height));
+    background-color: var(--color-bg);
+    padding-bottom: 64px;
+}
+
+/* 상단 강좌 정보 (메인 페이지 hero와 같은 네이비 배경) */
+.hero {
+    background-color: var(--color-navy-800);
+    color: var(--color-text-inverse);
+    padding: 32px 20px;
+}
+
+.heroInner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+}
+
+.thumbWrap {
+    flex: 0 0 320px;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-navy-900);
+}
+
+.thumbImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.thumbFallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--color-navy-900), var(--color-navy-800));
+    color: var(--color-primary-border);
+}
+
+.heroBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.instructor {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-primary-border);
+}
+
+.stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+}
+
+.ratingButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text-inverse);
+    font-size: 14px;
+}
+
+.ratingButton:hover .subtle {
+    text-decoration: underline;
+}
+
+.starIcon {
+    color: var(--color-star);
+    fill: var(--color-star);
+}
+
+.subtle {
+    color: var(--color-primary-border);
+}
+
+.stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-primary-border);
+}
+
+.enrollArea {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.enrollButton {
+    height: 44px;
+    padding: 0 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.enrollButton:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+.enrollButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.enrolledBadge,
+.adminLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.enrolledBadge {
+    background-color: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.adminLink {
+    border: 1px solid var(--color-primary-border);
+    color: var(--color-text-inverse);
+}
+
+.adminLink:hover {
+    background-color: var(--color-navy-900);
+}
+
+.enrollMessage,
+.enrollError {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.enrollMessage {
+    color: var(--color-success-soft);
+}
+
+.enrollError {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+/* 본문 */
+.container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 52px;
+    padding: 0 16px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tab:hover {
+    color: var(--color-text-primary);
+}
+
+.tabActive {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.tabCount {
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel[hidden] {
+    display: none;
+}
+
+.card {
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.cardTitle,
+.sectionTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.description {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 진도율 */
+.progressHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.progressValue {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.progressTrack {
+    height: 10px;
+    margin: 12px 0;
+    border-radius: 999px;
+    background-color: var(--color-surface-muted);
+    overflow: hidden;
+}
+
+.progressBar {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--color-primary);
+    transition: width 0.3s ease;
+}
+
+.progressFoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.subtleDark {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+.primaryLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primaryLink:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.ghostButton {
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ghostButton:hover {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+}
+
+/* 커리큘럼 */
+.curriculum {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lockNotice {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 14px;
+}
+
+/* 로딩·오류 */
+.statePage {
+    min-height: calc(100vh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.stateText {
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.stateActions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 1023px) {
+    .thumbWrap {
+        flex-basis: 260px;
+    }
+}
+
+@media (max-width: 639px) {
+    .hero {
+        padding: 20px 16px;
+    }
+
+    .heroInner {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .thumbWrap {
+        flex-basis: auto;
+        width: 100%;
+    }
+
+    .title {
+        font-size: 22px;
+    }
+
+    .enrollButton,
+    .enrolledBadge,
+    .adminLink {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .container {
+        padding: 0 16px;
+    }
+
+    .tab {
+        flex: 1;
+        justify-content: center;
+    }
+}
