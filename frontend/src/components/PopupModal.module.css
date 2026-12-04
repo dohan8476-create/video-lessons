@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: color-mix(in srgb, var(--color-navy-900) 60%, transparent);
+  /*background-color: color-mix(in srgb, var(--color-navy-900) 60%, transparent);*/
   display: flex;
   align-items: center;
   justify-content: center;
