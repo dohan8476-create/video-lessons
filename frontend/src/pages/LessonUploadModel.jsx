@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { FileArchive, PlayCircle, Upload, X } from 'lucide-react';
 import client from '../api/client';
 import useLeaveGuard from '../hooks/useLeaveGuard';
-import styles from 'LessonUploadModel.module.css';
+import styles from './LessonUploadModel.module.css';
 
 const MAX_TITLE = 200;
 const MAX_FILE_MB = 490; // 백엔드 upload.js 기본 제한과 같음 (Nginx는 500M)

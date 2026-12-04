@@ -5,7 +5,7 @@ import client from '../api/client';
 import useLeaveGuard from '../hooks/useLeaveGuard';
 import CurriculumList from '../components/CurriculumList';
 import LessonUploadModal from '../pages/LessonUploadModel';
-import styles from 'AdminCoursePage.module.css';
+import styles from './AdminCoursePage.module.css';
 
 const LIST_LIMIT = 100; // A의 목록 API 최대 limit
 const THUMB_MAX_MB = 10; // 백엔드 썸네일 업로드 제한과 같음
