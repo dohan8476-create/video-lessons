@@ -18,7 +18,6 @@ function formatSection(row) {
 }
 
 //POST /api/admin/courses/:courseId/sections
-//sortOrder 생략 시 해당 강좌의 마지막 순서 + 1
 router.post('/admin/courses/:courseId/sections', requireAdmin, async (req, res) => {
     const courseId = parsePositiveInt(req.params.courseId);
     if (!courseId) {
@@ -51,12 +50,22 @@ router.post('/admin/courses/:courseId/sections', requireAdmin, async (req, res) 
         return res.status(404).json({ error: '강좌를 찾을 수 없습니다.' });
     }
 
-    if (sortOrder === null) {
-        const [maxRows] = await pool.query(
-            'SELECT COALESCE(MAX(sort_order), 0) + 1 AS nextOrder FROM sections WHERE course_id = ?',
-            [courseId]
+    // 맨 뒤 순서 = 현재 마지막 순서 + 1
+    const [maxRows] = await pool.query(
+        'SELECT COALESCE(MAX(sort_order), 0) + 1 AS nextOrder FROM sections WHERE course_id = ?',
+        [courseId]
+    );
+    const nextOrder = Number(maxRows[0].nextOrder);
+
+    if (sortOrder === null || sortOrder >= nextOrder) {
+        // 생략했거나 마지막보다 뒤 값 → 맨 뒤에 붙임
+        sortOrder = nextOrder;
+    } else {
+        // 중간에 끼워 넣기: 그 위치부터 뒤에 있는 섹션들을 한 칸씩 뒤로 밀기
+        await pool.query(
+            'UPDATE sections SET sort_order = sort_order + 1 WHERE course_id = ? AND sort_order >= ?',
+            [courseId, sortOrder]
         );
-        sortOrder = Number(maxRows[0].nextOrder);
     }
 
     const [result] = await pool.query(
