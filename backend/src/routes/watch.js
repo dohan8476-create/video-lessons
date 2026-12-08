@@ -1,7 +1,7 @@
 const express = require('express');
 const { pool } = require('../config/db');
 const { requireLogin } = require('../middlewares/auth');
-const { getAccessibleLesson, assertVideo } = require('../services/lessonAccess');
+const { getAccessibleLesson } = require('../services/lessonAccess');
 
 const router = express.Router();
 
@@ -27,10 +27,21 @@ async function findNextVideoLessonId(lessonId) {
 
 // GET /api/lessons/:lessonId/watch — 재생 정보 + 이전 시청 위치 (수강신청자/관리자, VIDEO 전용)
 // nextLessonId: 명세서 5.3 응답에 추가한 필드 ('다음 강의' 버튼용, 마지막 동영상이면 null)
+// 미수강(403)·자료 세션(400) 오류에는 courseId를 함께 보내 화면에서 강좌 페이지로 안내 (강좌 상세는 전체 공개라 노출해도 무방)
 router.get('/lessons/:lessonId/watch', requireLogin, async (req, res) => {
   const user = req.session.user;
-  const lesson = await getAccessibleLesson(req.params.lessonId, user);
-  assertVideo(lesson);
+  let lesson;
+  try {
+    lesson = await getAccessibleLesson(req.params.lessonId, user);
+  } catch (err) {
+    if (err.status === 403 && err.courseId) {
+      return res.status(403).json({ error: err.message, courseId: err.courseId });
+    }
+    throw err;
+  }
+  if (lesson.type !== 'VIDEO') {
+    return res.status(400).json({ error: '동영상 세션이 아닙니다.', courseId: lesson.courseId });
+  }
 
   const [rows] = await pool.query(
     'SELECT last_position_sec, is_completed FROM watch_progress WHERE user_id = ? AND lesson_id = ? LIMIT 1',
