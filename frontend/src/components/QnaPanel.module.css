@@ -259,6 +259,53 @@
   color: var(--color-danger);
 }
 
+/* 로그인 만료 안내 (초안은 보관해 두고 다시 로그인하도록 안내) */
+.expiredBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-danger-soft);
+}
+
+.expiredText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-danger);
+}
+
+.expiredButton {
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-danger);
+  color: var(--color-text-inverse);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.expiredButton:hover {
+  filter: brightness(0.92);
+}
+
+.expiredButton:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 2px;
+}
+
+.restoredText {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary-soft);
+  font-size: 13px;
+  color: var(--color-primary);
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

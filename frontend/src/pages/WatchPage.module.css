@@ -327,6 +327,19 @@
   font-size: 15px;
 }
 
+.stateSubText {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.stateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .stateLink {
   display: inline-flex;
   align-items: center;
@@ -337,6 +350,23 @@
   color: var(--color-text-inverse);
   font-size: 14px;
   font-weight: 600;
+}
+
+.stateLinkGhost {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #334155;
+  border-radius: var(--radius-sm);
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stateLinkGhost:hover {
+  border-color: #64748b;
+  color: #f1f5f9;
 }
 
 .page a:focus-visible,
