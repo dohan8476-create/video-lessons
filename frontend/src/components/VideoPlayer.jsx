@@ -166,9 +166,9 @@ export default function VideoPlayer({
 
     player.one('loadedmetadata', () => {
       const duration = player.duration();
-      // 완료한 영상이거나 남은 시간이 5초 미만이면 끝에서 바로 종료되지 않게 0초부터
+      // 남은 시간이 5초 미만이면(끝까지 본 직후 등) 열자마자 끝나지 않게 0초부터.
+      // 완료한 영상도 다시 보다가 중간에 나갔다면 그 위치부터 이어서 재생 (명세 6.3)
       const canResume =
-        !isCompleted &&
         lastPositionSec > 0 &&
         Number.isFinite(duration) &&
         duration - lastPositionSec >= RESUME_MIN_REMAINING_SEC;
