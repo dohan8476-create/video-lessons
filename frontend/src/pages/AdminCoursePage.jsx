@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ExternalLink, FileUp, ImagePlus, Plus, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, FileUp, ImagePlus, Pencil, PencilLine, Plus, Trash2, Upload } from 'lucide-react';
 import client from '../api/client';
 import useLeaveGuard from '../hooks/useLeaveGuard';
 import CurriculumList from '../components/CurriculumList';
@@ -31,7 +31,8 @@ export default function AdminCoursePage() {
     const [listReloadKey, setListReloadKey] = useState(0);
 
     const [creating, setCreating] = useState(false);
-    const [createDirty, setCreateDirty] = useState(false);
+    const [editing, setEditing] = useState(false);
+    const [formDirty, setFormDirty] = useState(false);
 
     const [course, setCourse] = useState(null);
     const [detailLoading, setDetailLoading] = useState(false);
@@ -106,12 +107,14 @@ export default function AdminCoursePage() {
 
     const reloadDetail = () => setDetailReloadKey((k) => k + 1);
 
-    const confirmLeaveCreate = () =>
-        !creating || !createDirty || window.confirm('작성 중인 강좌 정보가 있습니다. 작성을 취소하시겠습니까?');
+    //등록·수정 폼에 입력 중인 내용이 있으면 확인
+    const confirmLeaveForm = () =>
+        !(creating || editing) || !formDirty || window.confirm('작성 중인 강좌 정보가 있습니다. 작성을 취소하시겠습니까?');
 
     const selectCourse = (id) => {
-        if (!confirmLeaveCreate()) return;
+        if (!confirmLeaveForm()) return;
         setCreating(false);
+        setEditing(false);
         setNotice(null);
         setSectionTitle('');
         setSectionOrder('');
@@ -119,21 +122,98 @@ export default function AdminCoursePage() {
     };
 
     const openCreate = () => {
+        if (!confirmLeaveForm()) return;
         setNotice(null);
+        setEditing(false);
         setCreating(true);
     };
 
-    const closeCreate = () => {
-        if (!confirmLeaveCreate()) return;
+    const openEdit = () => {
+        setNotice(null);
+        setEditing(true);
+    };
+
+    const closeForm = () => {
+        if (!confirmLeaveForm()) return;
         setCreating(false);
+        setEditing(false);
     };
 
     const handleCreated = (created) => {
         setCreating(false);
-        setCreateDirty(false);
+        setFormDirty(false);
         setListReloadKey((k) => k + 1);
         setSearchParams({ courseId: String(created.id) });
         setNotice({ type: 'success', text: `"${created.title}" 강좌를 등록했습니다. 이제 섹션을 추가해 주세요.` });
+    };
+
+    const handleEdited = (edited) => {
+        setEditing(false);
+        setFormDirty(false);
+        setListReloadKey((k) => k + 1); // 목록의 제목·강의자명도 갱신
+        reloadDetail();
+        setNotice({ type: 'success', text: `"${edited.title}" 강좌 정보를 수정했습니다.` });
+    };
+
+    //강좌 삭제: 실수 방지를 위해 강좌 제목을 그대로 입력해야 삭제
+    const handleDeleteCourse = async () => {
+        const lessonTotal = course.sections.reduce((sum, section) => sum + section.lessons.length, 0);
+        const typed = window.prompt(
+            `"${course.title}" 강좌를 삭제합니다.\n` +
+            `섹션 ${course.sections.length}개·세션 ${lessonTotal}개와 업로드 파일, ` +
+            `수강생 ${course.studentCount}명의 수강신청·진도·수강평 ${course.reviewCount}개·질문이 모두 삭제되며 되돌릴 수 없습니다.\n\n` +
+            '삭제하려면 강좌 제목을 그대로 입력하세요.'
+        );
+        if (typed === null) return; // 취소
+        if (typed.trim() !== course.title) {
+            setNotice({ type: 'error', text: '강좌 제목이 일치하지 않아 삭제하지 않았습니다.' });
+            return;
+        }
+
+        setBusy(true);
+        setNotice(null);
+        try {
+            const { data } = await client.delete(`/admin/courses/${course.id}`);
+            setSearchParams({}); // 선택 해제 → 오른쪽은 안내 화면
+            setListReloadKey((k) => k + 1);
+            setNotice({
+                type: 'success',
+                text: `"${course.title}" 강좌를 삭제했습니다. (세션 ${data.deletedLessonCount}개 함께 삭제)`,
+            });
+        } catch (err) {
+            setNotice({ type: 'error', text: errorMessage(err, '강좌를 삭제하지 못했습니다.') });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    //섹션·세션 이름 변경: 현재 제목을 채운 입력창 → 바뀐 경우에만 PATCH
+    const askNewTitle = (label, currentTitle) => {
+        const typed = window.prompt(`새 ${label} 제목을 입력하세요. (최대 ${LIMITS.sectionTitle}자)`, currentTitle);
+        if (typed === null) return null; // 취소
+        const title = typed.trim();
+        if (title === currentTitle) return null; // 변경 없음
+        if (!title) {
+            setNotice({ type: 'error', text: `${label} 제목을 입력해 주세요.` });
+            return null;
+        }
+        if (title.length > LIMITS.sectionTitle) {
+            setNotice({ type: 'error', text: `${label} 제목은 ${LIMITS.sectionTitle}자 이하입니다.` });
+            return null;
+        }
+        return title;
+    };
+
+    const handleRenameSection = (section) => {
+        const title = askNewTitle('섹션', section.title);
+        if (!title) return;
+        runAction(() => client.patch(`/admin/sections/${section.id}`, { title }), `섹션 이름을 "${title}"(으)로 변경했습니다.`);
+    };
+
+    const handleRenameLesson = (lesson) => {
+        const title = askNewTitle('세션', lesson.title);
+        if (!title) return;
+        runAction(() => client.patch(`/admin/lessons/${lesson.id}`, { title }), `세션 이름을 "${title}"(으)로 변경했습니다.`);
     };
 
     //삭제 등 단순 요청 공통 처리: 실행 → 안내 → 다시 불러오기
@@ -215,6 +295,15 @@ export default function AdminCoursePage() {
             </button>
             <button
                 type="button"
+                className={styles.smallButton}
+                onClick={() => handleRenameSection(section)}
+                disabled={busy}
+                aria-label={`${section.title} 섹션 이름 변경`}
+            >
+                <PencilLine size={14} aria-hidden="true" />
+            </button>
+            <button
+                type="button"
                 className={styles.dangerButton}
                 onClick={() => handleDeleteSection(section)}
                 disabled={busy}
@@ -240,6 +329,15 @@ export default function AdminCoursePage() {
             )}
             <button
                 type="button"
+                className={styles.smallButton}
+                onClick={() => handleRenameLesson(lesson)}
+                disabled={busy}
+                aria-label={`${lesson.title} 세션 이름 변경`}
+            >
+                <PencilLine size={14} aria-hidden="true" />
+            </button>
+            <button
+                type="button"
                 className={styles.dangerButton}
                 onClick={() => handleDeleteLesson(lesson)}
                 disabled={busy}
@@ -254,7 +352,9 @@ export default function AdminCoursePage() {
 
     let panel;
     if (creating) {
-        panel = <CourseCreateForm onCreated={handleCreated} onCancel={closeCreate} onDirtyChange={setCreateDirty} />;
+        panel = <CourseForm onSaved={handleCreated} onCancel={closeForm} onDirtyChange={setFormDirty} />;
+    } else if (editing && course) {
+        panel = <CourseForm course={course} onSaved={handleEdited} onCancel={closeForm} onDirtyChange={setFormDirty} />;
     } else if (!selectedId) {
         panel = <p className={styles.placeholder}>왼쪽 목록에서 강좌를 선택하거나 새 강좌를 등록하세요.</p>;
     } else if (detailError) {
@@ -278,10 +378,20 @@ export default function AdminCoursePage() {
                             {course.instructorName} · 수강생 {course.studentCount}명 · 섹션 {course.sections.length}개 · 세션 {lessonCount}개
                         </p>
                     </div>
-                    <Link to={`/courses/${course.id}`} className={styles.ghostButton}>
-                        <ExternalLink size={14} aria-hidden="true" />
-                        상세 페이지 보기
-                    </Link>
+                    <div className={styles.courseHeadActions}>
+                        <Link to={`/courses/${course.id}`} className={styles.ghostButton}>
+                            <ExternalLink size={14} aria-hidden="true" />
+                            상세 페이지 보기
+                        </Link>
+                        <button type="button" className={styles.ghostButton} onClick={openEdit} disabled={busy}>
+                            <Pencil size={14} aria-hidden="true" />
+                            정보 수정
+                        </button>
+                        <button type="button" className={styles.dangerGhostButton} onClick={handleDeleteCourse} disabled={busy}>
+                            <Trash2 size={14} aria-hidden="true" />
+                            강좌 삭제
+                        </button>
+                    </div>
                 </div>
 
                 <form className={styles.sectionForm} onSubmit={handleAddSection} noValidate>
@@ -387,18 +497,29 @@ export default function AdminCoursePage() {
     );
 }
 
-//새 강좌 등록 폼 (POST /api/admin/courses, multipart: title·instructorName·description·thumbnail?)
-function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
+// - course 없음: 새 강좌 등록 (POST /api/admin/courses)
+// - course 있음: 기존 강좌 수정 (PUT /api/admin/courses/:id, 썸네일 유지·교체·제거)
+function CourseForm({ course, onSaved, onCancel, onDirtyChange }) {
+    const isEdit = !!course;
     const formId = useId();
-    const [values, setValues] = useState({ title: '', instructorName: '', description: '' });
-    const [thumbnail, setThumbnail] = useState(null);
+    const initialValues = {
+        title: course?.title ?? '',
+        instructorName: course?.instructorName ?? '',
+        description: course?.description ?? '',
+    };
+    const [values, setValues] = useState(initialValues);
+    const [thumbnail, setThumbnail] = useState(null); // 새로 고른 파일
+    const [removeExisting, setRemoveExisting] = useState(false); // 기존 썸네일 제거 예약
     const [previewUrl, setPreviewUrl] = useState('');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const fileInputRef = useRef(null);
 
-    const dirty =
-        values.title.trim() !== '' || values.instructorName.trim() !== '' || values.description.trim() !== '' || !!thumbnail;
+    const existingUrl = isEdit && !removeExisting ? course.thumbnailUrl : null;
+
+    // 등록: 하나라도 입력하면 / 수정: 처음 값과 달라지면 "작성 중"
+    const changed = (name) => values[name].trim() !== initialValues[name];
+    const dirty = changed('title') || changed('instructorName') || changed('description') || !!thumbnail || removeExisting;
     useLeaveGuard(dirty, '작성 중인 강좌 정보가 있습니다. 이동하면 내용이 사라집니다. 이동하시겠습니까?');
     useEffect(() => {
         onDirtyChange(dirty);
@@ -458,30 +579,34 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
         form.append('instructorName', instructorName);
         form.append('description', description);
         if (thumbnail) form.append('thumbnail', thumbnail);
+        else if (removeExisting) form.append('removeThumbnail', 'true');
 
         setSaving(true);
         setError('');
         try {
-            const { data } = await client.post('/admin/courses', form);
-            onCreated(data.course);
+            const { data } = isEdit
+                ? await client.put(`/admin/courses/${course.id}`, form)
+                : await client.post('/admin/courses', form);
+            onSaved(data.course);
         } catch (err) {
-            setError(errorMessage(err, '강좌를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+            setError(errorMessage(err, isEdit ? '강좌 정보를 수정하지 못했습니다.' : '강좌를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
             setSaving(false);
         }
     };
 
     const fieldId = (name) => `${formId}-${name}`;
+    const shownThumbnail = previewUrl || existingUrl;
 
     return (
         <form className={styles.createForm} onSubmit={handleSubmit} noValidate>
-            <h2 className={styles.courseTitle}>새 강좌 등록</h2>
+            <h2 className={styles.courseTitle}>{isEdit ? '강좌 정보 수정' : '새 강좌 등록'}</h2>
 
             <div className={styles.field}>
                 <div className={styles.fieldHead}>
                     <label htmlFor={fieldId('title')}>강좌 제목</label>
                     <span className={styles.counter}>
-            {values.title.length}/{LIMITS.title}
-          </span>
+                        {values.title.length}/{LIMITS.title}
+                    </span>
                 </div>
                 <input
                     id={fieldId('title')}
@@ -497,8 +622,8 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
                 <div className={styles.fieldHead}>
                     <label htmlFor={fieldId('instructorName')}>강의자명</label>
                     <span className={styles.counter}>
-            {values.instructorName.length}/{LIMITS.instructorName}
-          </span>
+                        {values.instructorName.length}/{LIMITS.instructorName}
+                    </span>
                 </div>
                 <input
                     id={fieldId('instructorName')}
@@ -513,8 +638,8 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
                 <div className={styles.fieldHead}>
                     <label htmlFor={fieldId('description')}>강좌 소개</label>
                     <span className={styles.counter}>
-            {values.description.length}/{LIMITS.description}
-          </span>
+                        {values.description.length}/{LIMITS.description}
+                    </span>
                 </div>
                 <textarea
                     id={fieldId('description')}
@@ -530,7 +655,7 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
                 <span className={styles.fieldLabel}>썸네일 (선택, PNG·JPG·WEBP, 최대 {THUMB_MAX_MB}MB)</span>
                 <div className={styles.thumbRow}>
                     <div className={styles.thumbPreview}>
-                        {previewUrl ? <img src={previewUrl} alt="썸네일 미리보기" /> : <ImagePlus size={28} aria-hidden="true" />}
+                        {shownThumbnail ? <img src={shownThumbnail} alt="썸네일 미리보기" /> : <ImagePlus size={28} aria-hidden="true" />}
                     </div>
                     <div className={styles.thumbControls}>
                         <input
@@ -542,8 +667,24 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
                         />
                         {thumbnail && (
                             <button type="button" className={styles.linkButton} onClick={clearThumbnail}>
-                                썸네일 빼기
+                                {isEdit ? '새 이미지 선택 취소' : '썸네일 빼기'}
                             </button>
+                        )}
+                        {!thumbnail && existingUrl && (
+                            <button type="button" className={styles.linkButton} onClick={() => setRemoveExisting(true)}>
+                                현재 썸네일 제거
+                            </button>
+                        )}
+                        {!thumbnail && removeExisting && (
+                            <>
+                                <span className={styles.thumbHint}>저장하면 썸네일이 제거됩니다.</span>
+                                <button type="button" className={styles.linkButton} onClick={() => setRemoveExisting(false)}>
+                                    제거 취소
+                                </button>
+                            </>
+                        )}
+                        {thumbnail && isEdit && course.thumbnailUrl && (
+                            <span className={styles.thumbHint}>저장하면 기존 썸네일이 새 이미지로 바뀝니다.</span>
                         )}
                     </div>
                 </div>
@@ -559,8 +700,8 @@ function CourseCreateForm({ onCreated, onCancel, onDirtyChange }) {
                 <button type="button" className={styles.ghostButton} onClick={onCancel}>
                     취소
                 </button>
-                <button type="submit" className={styles.primaryButton} disabled={saving}>
-                    {saving ? '등록 중' : '강좌 등록'}
+                <button type="submit" className={styles.primaryButton} disabled={saving || (isEdit && !dirty)}>
+                    {saving ? '저장 중' : isEdit ? '변경 저장' : '강좌 등록'}
                 </button>
             </div>
         </form>

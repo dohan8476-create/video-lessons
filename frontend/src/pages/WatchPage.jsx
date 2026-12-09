@@ -228,6 +228,9 @@ export default function WatchPage() {
           lessonId,
           data: null,
           error: err.response?.data?.error || '강의를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
+          errorStatus: err.response?.status ?? null,
+          // 미수강(403)·자료 세션(400)이면 백엔드가 강좌 ID를 함께 보내 줌
+          errorCourseId: err.response?.data?.courseId ?? null,
         });
       });
     return () => {
@@ -247,12 +250,32 @@ export default function WatchPage() {
   }
 
   if (current.error) {
+    const courseId = current.errorCourseId;
+    const notEnrolled = current.errorStatus === 403 && courseId;
     return (
       <div className={styles.statePage}>
-        <p className={styles.stateText}>{current.error}</p>
-        <Link to="/" className={styles.stateLink}>
-          전체 강좌 보기
-        </Link>
+        <p className={styles.stateText}>
+          {notEnrolled ? '수강신청한 강좌의 강의만 볼 수 있어요.' : current.error}
+        </p>
+        {notEnrolled && (
+          <p className={styles.stateSubText}>강좌 페이지에서 수강신청하면 바로 이어서 볼 수 있어요.</p>
+        )}
+        <div className={styles.stateActions}>
+          {courseId ? (
+            <>
+              <Link to={`/courses/${courseId}`} className={styles.stateLink}>
+                {notEnrolled ? '강좌 페이지에서 수강신청하기' : '강좌 페이지로 가기'}
+              </Link>
+              <Link to="/" className={styles.stateLinkGhost}>
+                전체 강좌 보기
+              </Link>
+            </>
+          ) : (
+            <Link to="/" className={styles.stateLink}>
+              전체 강좌 보기
+            </Link>
+          )}
+        </div>
       </div>
     );
   }

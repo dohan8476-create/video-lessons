@@ -36,7 +36,10 @@ async function getAccessibleLesson(lessonIdParam, user) {
   }
 
   if (user.role !== 'ADMIN' && !(await isEnrolled(user.id, row.course_id))) {
-    throw httpError(403, '수강신청 후 이용할 수 있습니다.');
+    const err = httpError(403, '수강신청 후 이용할 수 있습니다.');
+    // 강의보기 화면이 '강좌 페이지에서 수강신청하기'로 안내할 수 있게 강좌 ID를 함께 전달 (watch.js에서 사용)
+    err.courseId = row.course_id;
+    throw err;
   }
 
   return {
