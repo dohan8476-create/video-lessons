@@ -83,6 +83,35 @@ router.post('/admin/courses/:courseId/sections', requireAdmin, async (req, res) 
     });
 });
 
+//PATCH /api/admin/sections/:sectionId — JSON { title }  섹션 제목 변경
+router.patch('/admin/sections/:sectionId', requireAdmin, async (req, res) => {
+    const sectionId = parsePositiveInt(req.params.sectionId);
+    if (!sectionId) {
+        return res.status(400).json({ error: '올바르지 않은 섹션 번호입니다.' });
+    }
+
+    const title = normalizeText(req.body?.title);
+    if (!title) {
+        return res.status(400).json({ error: '섹션 제목을 입력해 주세요.' });
+    }
+    if (title.length > 200) {
+        return res.status(400).json({ error: '섹션 제목은 200자 이하입니다.' });
+    }
+
+    const [rows] = await pool.query(
+        'SELECT id, course_id, title, sort_order FROM sections WHERE id = ?',
+        [sectionId]
+    );
+    if (rows.length === 0) {
+        return res.status(404).json({ error: '섹션을 찾을 수 없습니다.' });
+    }
+
+    await pool.query('UPDATE sections SET title = ? WHERE id = ?', [title, sectionId]);
+
+    return res.json({ section: formatSection({ ...rows[0], title }) });
+});
+
+
 //DELETE /api/admin/sections/:sectionId
 //하위 세션 파일 경로 조회 -> DB 삭제(CASCADE) -> 디스크 파일 삭제
 router.delete('/admin/sections/:sectionId', requireAdmin, async (req, res) => {

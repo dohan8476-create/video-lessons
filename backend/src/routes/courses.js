@@ -1,9 +1,10 @@
 const express = require('express');
 const { pool } = require('../config/db');
 const { requireLogin, requireAdmin } = require('../middlewares/auth');
-const { createUploader, safeUnlink, toStoredPath } = require('../middlewares/upload');
+const { createUploader, safeUnlink, toStoredPath, resolveSafePath } = require('../middlewares/upload');
 const { normalizeText, parsePositiveInt } = require('../utils/inputValidate');
 const { isEnrolled } = require('../services/lessonAccess');
+const { removeUnreferencedFiles } = require('../services/lessonFiles');
 
 const router = express.Router();
 const thumbnailUpload = createUploader({
@@ -79,6 +80,115 @@ router.post('/admin/courses', requireAdmin, thumbnailUpload.single('thumbnail'),
     );
 
     return res.status(201).json({ course: formatCourse(rows[0]) });
+});
+
+async function findCourseRow(courseId) {
+    const [rows] = await pool.query(
+        `SELECT id, title, instructor_name, description, thumbnail_url, created_at
+         FROM courses
+         WHERE id = ?`, [courseId]
+    );
+    return rows[0] || null;
+}
+
+// 썸네일 파일 삭제 (다른 강좌가 같은 파일을 쓰고 있으면 남김)
+async function removeThumbnailIfUnused(relPath) {
+    if (!relPath)
+        return;
+    const [rows] = await pool.query('SELECT COUNT(*) AS cnt FROM courses WHERE thumbnail_url = ?', [relPath]);
+    if (Number(rows[0].cnt) > 0)
+        return;
+    try {
+        await safeUnlink(resolveSafePath(relPath));
+    } catch (err) {
+        console.warn(`[courses] 썸네일 삭제 실패: ${relPath} (${err.message})`);
+    }
+}
+
+//PUT /api/admin/courses/:courseId — multipart (title, instructorName, description, thumbnail?, removeThumbnail?)
+//썸네일: 새 파일 첨부 → 교체 / removeThumbnail=true → 제거 / 둘 다 없으면 유지
+//순서: 새 썸네일 저장(multer) → DB 갱신 → 기존 썸네일 삭제 (중간에 실패해도 기존 파일 유지)
+router.put('/admin/courses/:courseId', requireAdmin, thumbnailUpload.single('thumbnail'), async (req, res) => {
+    const rejectWith = async (status, error) => {
+        if (req.file)
+            await safeUnlink(req.file.path);
+        return res.status(status).json({ error });
+    };
+
+    const courseId = parsePositiveInt(req.params.courseId);
+    if (!courseId)
+        return rejectWith(400, '올바르지 않은 강좌 번호입니다.');
+
+    const body = req.body ?? {};
+    const input = {
+        title: normalizeText(body.title),
+        instructorName: normalizeText(body.instructorName),
+        description: normalizeText(body.description),
+    };
+
+    const validationError = validateCourseInput(input);
+    if (validationError)
+        return rejectWith(400, validationError);
+
+    const course = await findCourseRow(courseId);
+    if (!course)
+        return rejectWith(404, '강좌를 찾을 수 없습니다.');
+
+    const oldThumbnail = course.thumbnail_url;
+    let newThumbnail = oldThumbnail;
+    if (req.file)
+        newThumbnail = toStoredPath(req.file.path);
+    else if (body.removeThumbnail === 'true')
+        newThumbnail = null;
+
+    await pool.query(
+        `UPDATE courses
+         SET title = ?, instructor_name = ?, description = ?, thumbnail_url = ?
+         WHERE id = ?`,
+        [input.title, input.instructorName, input.description, newThumbnail, courseId]
+    );
+
+    if (oldThumbnail && oldThumbnail !== newThumbnail)
+        await removeThumbnailIfUnused(oldThumbnail);
+
+    return res.json({
+        course: formatCourse({
+            ...course,
+            title: input.title,
+            instructor_name: input.instructorName,
+            description: input.description,
+            thumbnail_url: newThumbnail,
+        }),
+    });
+});
+
+//DELETE /api/admin/courses/:courseId
+//순서: 세션 파일·썸네일 경로 조회 → DB 삭제(섹션·세션·수강신청·수강평·진도·질문 CASCADE) → 디스크 파일 삭제
+router.delete('/admin/courses/:courseId', requireAdmin, async (req, res) => {
+    const courseId = parsePositiveInt(req.params.courseId);
+    if (!courseId)
+        return res.status(400).json({ error: '올바르지 않은 강좌 번호입니다.' });
+
+    const course = await findCourseRow(courseId);
+    if (!course)
+        return res.status(404).json({ error: '강좌를 찾을 수 없습니다.' });
+
+    const [lessonRows] = await pool.query(
+        `SELECT l.file_url
+         FROM lessons l
+         JOIN sections s ON s.id = l.section_id
+         WHERE s.course_id = ?`, [courseId]
+    );
+
+    await pool.query('DELETE FROM courses WHERE id = ?', [courseId]);
+
+    await removeUnreferencedFiles(lessonRows.map((row) => row.file_url));
+    await removeThumbnailIfUnused(course.thumbnail_url);
+
+    return res.json({
+        deletedCourseId: courseId,
+        deletedLessonCount: lessonRows.length,
+    });
 });
 
 // 강좌 기본 정보 + 평균 평점,수강평 수,수강생 수

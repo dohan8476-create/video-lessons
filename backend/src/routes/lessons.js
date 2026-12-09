@@ -187,6 +187,31 @@ router.put(
     }
 );
 
+// PATCH /api/admin/lessons/:lessonId — JSON { title }  세션 제목 변경 (동영상·자료 공통, 파일은 그대로)
+router.patch('/admin/lessons/:lessonId', requireAdmin, async (req, res) => {
+    const lessonId = parsePositiveInt(req.params.lessonId);
+    if (!lessonId) {
+        return res.status(400).json({ error: '올바르지 않은 세션 번호입니다.' });
+    }
+
+    const title = normalizeText(req.body?.title);
+    if (!title) {
+        return res.status(400).json({ error: '세션 제목을 입력해 주세요.' });
+    }
+    if (title.length > 200) {
+        return res.status(400).json({ error: '세션 제목은 200자 이하입니다.' });
+    }
+
+    const lesson = await findLessonRow(lessonId);
+    if (!lesson) {
+        return res.status(404).json({ error: '세션을 찾을 수 없습니다.' });
+    }
+
+    await pool.query('UPDATE lessons SET title = ? WHERE id = ?', [title, lessonId]);
+
+    return res.json({ lesson: formatLesson({ ...lesson, title }) });
+});
+
 // DELETE /api/admin/lessons/:lessonId — 순서: 파일 경로 조회 -> DB 삭제 -> 디스크 파일 삭제
 router.delete('/admin/lessons/:lessonId', requireAdmin, async (req, res) => {
     const lessonId = parsePositiveInt(req.params.lessonId);
