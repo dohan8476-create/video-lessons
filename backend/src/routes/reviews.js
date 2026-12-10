@@ -118,4 +118,25 @@ router.put('/courses/:courseId/reviews', requireLogin, async (req, res) => {
     });
 });
 
+router.delete('/courses/:courseId/reviews', requireLogin, async (req, res) => {
+    const user = req.session.user;
+
+    const courseId = parsePositiveInt(req.params.courseId);
+    if (!courseId || !(await courseExists(courseId))) {
+        return res.status(404).json({ error: '강좌를 찾을 수 없습니다.' });
+    }
+
+    // WHERE에 로그인한 사용자 id를 넣어 본인 수강평만 삭제 (다른 사람 수강평은 조건에 걸리지 않음)
+    const [result] = await pool.query(
+        'DELETE FROM reviews WHERE user_id = ? AND course_id = ?',
+        [user.id, courseId]
+    );
+    if (result.affectedRows === 0) {
+        return res.status(404).json({ error: '삭제할 수강평이 없습니다.' });
+    }
+
+    const stats = await findReviewStats(courseId);
+    return res.json({ deleted: true, ...stats });
+});
+
 module.exports = router;

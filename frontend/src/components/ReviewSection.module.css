@@ -327,6 +327,38 @@
     color: var(--color-primary);
 }
 
+/* 내 수강평의 [수정] [삭제] 묶음: 줄 오른쪽 끝에 배치 */
+.itemActions {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.deleteButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-danger);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.deleteButton:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+}
+
+.editButton:disabled,
+.deleteButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .content {
     margin: 0;
     font-size: 14px;
