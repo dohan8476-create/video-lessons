@@ -6,6 +6,7 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+09:00
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
@@ -37,6 +38,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
+      TZ: Asia/Seoul
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: ${DB_USER}
@@ -57,6 +59,8 @@ services:
       dockerfile: nginx/Dockerfile
     container_name: lms-nginx
     restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
     ports:
       - "80:80"
       - "443:443"
