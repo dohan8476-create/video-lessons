@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Star } from 'lucide-react';
+import { Pencil, Star, Trash2 } from 'lucide-react';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import useLeaveGuard from '../hooks/useLeaveGuard';
@@ -86,6 +86,8 @@ export default function ReviewSection({ courseId, isEnrolled, onStatsChange }) {
     const [content, setContent] = useState('');
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         let active = true;
@@ -160,6 +162,31 @@ export default function ReviewSection({ courseId, isEnrolled, onStatsChange }) {
             setFormError(errorMessage(err, '수강평을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
         } finally {
             setSaving(false);
+        }
+    };
+
+    // 내 수강평 삭제 → 목록·평점 갱신, 작성 폼이 다시 열려 새로 쓸 수 있음
+    const handleDelete = async () => {
+        if (!window.confirm('내 수강평을 삭제하시겠습니까? 삭제한 수강평은 되돌릴 수 없습니다.')) return;
+
+        setDeleting(true);
+        setDeleteError('');
+        try {
+            const { data: body } = await client.delete(`/courses/${courseId}/reviews`);
+            setData((prev) => ({
+                avgRating: body.avgRating,
+                reviewCount: body.reviewCount,
+                reviews: prev.reviews.filter((review) => review.id !== prev.myReview?.id),
+                myReview: null,
+            }));
+            setEditing(false);
+            setRating(0);
+            setContent('');
+            onStatsChange?.({ avgRating: body.avgRating, reviewCount: body.reviewCount });
+        } catch (err) {
+            setDeleteError(errorMessage(err, '수강평을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.'));
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -271,14 +298,27 @@ export default function ReviewSection({ courseId, isEnrolled, onStatsChange }) {
                     {formatDateTime(review.updatedAt)}
                                         {edited && ' (수정됨)'}
                   </span>
-                                    {isMine && canWrite && !editing && (
-                                        <button type="button" className={styles.editButton} onClick={startEdit}>
-                                            <Pencil size={13} aria-hidden="true" />
-                                            수정
-                                        </button>
+                                    {isMine && !editing && (
+                                        <span className={styles.itemActions}>
+                                            {canWrite && (
+                                                <button type="button" className={styles.editButton} onClick={startEdit} disabled={deleting}>
+                                                    <Pencil size={13} aria-hidden="true" />
+                                                    수정
+                                                </button>
+                                            )}
+                                            <button type="button" className={styles.deleteButton} onClick={handleDelete} disabled={deleting}>
+                                                <Trash2 size={13} aria-hidden="true" />
+                                                {deleting ? '삭제 중' : '삭제'}
+                                            </button>
+                                        </span>
                                     )}
                                 </div>
                                 <p className={styles.content}>{review.content}</p>
+                                {isMine && deleteError && (
+                                    <p className={styles.formError} role="alert">
+                                        {deleteError}
+                                    </p>
+                                )}
                             </li>
                         );
                     })}
